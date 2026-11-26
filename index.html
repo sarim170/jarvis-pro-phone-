@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="JARVIS PRO Hinglish voice assistant">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JARVIS PRO</title>
+<style>
+:root{color-scheme:dark;--bg:#06101d;--panel:#0d1c2e;--line:#1b3c5b;--cyan:#50dfff;--muted:#9ab0c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#12304a 0,#06101d 48%);font-family:system-ui,Arial;color:#eef8ff;min-height:100vh}
+main{max-width:720px;margin:auto;padding:24px 18px 40px}.top{text-align:center;padding:16px 0 22px}
+.logo{width:112px;height:112px;border:2px solid var(--cyan);border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;box-shadow:0 0 24px #29cfff66,inset 0 0 20px #29cfff33;font-size:34px;color:var(--cyan);letter-spacing:2px}
+h1{font-size:27px;letter-spacing:4px;margin:0}.sub{color:var(--muted);margin-top:7px;font-size:13px}
+.status{color:var(--cyan);font-size:13px;margin-top:15px}.panel{background:#0d1c2eeb;border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0003}
+.clock{font-size:32px;text-align:center;font-weight:650}.date{text-align:center;color:var(--muted);font-size:14px;margin-top:3px}
+button{border:1px solid #286080;background:#102b43;color:#eafaff;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:600;cursor:pointer}
+button.primary{background:linear-gradient(120deg,#087da8,#1452a1);border-color:#43d9ff}.mic{width:100%;padding:18px;font-size:18px;border-radius:16px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#061321;color:white;font-size:16px;margin:8px 0}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}.small{font-size:12px;color:var(--muted);line-height:1.5}.answer{white-space:pre-wrap;line-height:1.55;min-height:24px}.label{font-size:12px;color:var(--cyan);letter-spacing:1.4px;margin-bottom:8px}
+footer{text-align:center;color:#7992a9;font-size:12px;padding:20px 5px}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}button{font-size:13px;padding:12px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="logo">J</div><h1>JARVIS PRO</h1>
+ <div class="sub">HINGLISH PERSONAL ASSISTANT</div>
+ <div class="status" id="status">SYSTEM ONLINE · READY</div>
+</header>
+<section class="panel"><div class="clock" id="clock">--:--:--</div><div class="date" id="date">Loading date…</div></section>
+<section class="panel">
+ <div class="label">VOICE CONTROL</div>
+ <button class="primary mic" id="listen">🎙️ Tap to Speak</button>
+ <p class="small">Chrome Android mein microphone permission allow karein. Example: “time batao”, “weather”, “YouTube kholo”, “WhatsApp kholo”, “ChatGPT kholo”.</p>
+ <div class="label">YOU SAID</div><div class="answer" id="heard">Waiting for your command…</div>
+</section>
+<section class="panel">
+ <div class="label">TYPE A COMMAND</div>
+ <div class="row"><input id="command" placeholder="Type: time batao / weather / YouTube kholo"><button id="run" class="primary">Run</button></div>
+ <div class="label">ASSISTANT RESPONSE</div><div class="answer" id="reply">JARVIS ready hai. Aap bol sakte hain ya type kar sakte hain.</div>
+</section>
+<section class="panel">
+ <div class="label">QUICK ACCESS</div>
+ <div class="grid">
+  <button data-app="youtube">▶ YouTube</button><button data-app="whatsapp">WhatsApp</button>
+  <button data-app="maps">Google Maps</button><button data-app="camera">Camera</button>
+  <button data-app="phone">Phone</button><button data-app="chatgpt">AI · ChatGPT</button>
+ </div>
+ <p class="small">Android/browser security ke kaaran kuch apps ke liye confirmation ya app selection aa sakta hai. JARVIS bina permission ke phone settings ya doosre apps ko control nahi kar sakta.</p>
+</section>
+<section class="panel">
+ <div class="label">WEATHER</div><div id="weather" class="answer">Weather check karne ke liye location permission dein aur “weather” boliye.</div>
+ <button id="getWeather">Get local weather</button>
+</section>
+<section class="panel">
+ <div class="label">AI QUESTIONS</div>
+ <p class="small">AI answers ke liye ChatGPT open hoga. Sign in karke apna question pooch sakte hain. Is app mein koi private API key store nahi hoti.</p>
+ <button class="primary" id="openAI">Open ChatGPT</button>
+</section>
+<footer>JARVIS PRO · Phone-friendly web app<br>Internet is required for weather and ChatGPT.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function say(t){$('reply').textContent=t; if('speechSynthesis' in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u)}}
+function tick(){let d=new Date();$('clock').textContent=d.toLocaleTimeString('en-IN');$('date').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+tick();setInterval(tick,1000);
+function openApp(app){
+ const urls={youtube:'https://www.youtube.com/',whatsapp:'https://wa.me/',maps:'https://maps.google.com/',camera:'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end',phone:'tel:',chatgpt:'https://chatgpt.com/'};
+ if(app==='camera'){say('Camera open karne ki request bhej raha hoon. Agar browser allow na kare, phone ka Camera app manually kholiye.');}
+ else if(app==='phone'){say('Phone app kholne ke liye number dialer mein manually enter karein.');location.href='tel:';}
+ else {say(app+' open kar raha hoon.');window.open(urls[app],'_blank','noopener');}
+}
+document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));
+$('openAI').onclick=()=>window.open('https://chatgpt.com/','_blank','noopener');
+async function weather(){
+ $('weather').textContent='Location check ho rahi hai…';
+ if(!navigator.geolocation){$('weather').textContent='Is browser mein location available nahi hai.';return}
+ navigator.geolocation.getCurrentPosition(async p=>{
+  try{let u=`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`;
+  let r=await fetch(u);if(!r.ok)throw Error();let j=await r.json(),c=j.current;
+  let msg=`Temperature: ${c.temperature_2m}°C\nFeels like: ${c.apparent_temperature}°C\nHumidity: ${c.relative_humidity_2m}%\nWind: ${c.wind_speed_10m} km/h`;
+  $('weather').textContent=msg;say('Aapke area ka temperature '+c.temperature_2m+' degree Celsius hai.');
+  }catch(e){$('weather').textContent='Weather load nahi hua. Internet connection check karke dobara try karein.'}
+ },()=>{$('weather').textContent='Location permission nahi mili. Browser settings mein location allow karke try karein.'},{enableHighAccuracy:false,timeout:12000});
+}
+$('getWeather').onclick=weather;
+function runCommand(raw){
+ let s=raw.toLowerCase().trim();$('heard').textContent=raw;
+ if(!s)return;
+ if(s.includes('time')||s.includes('समय')||s.includes('kitne baje')){say('Abhi time hai '+new Date().toLocaleTimeString('en-IN'))}
+ else if(s.includes('date')||s.includes('tarikh')||s.includes('तारीख')){say('Aaj '+new Date().toLocaleDateString('hi-IN',{dateStyle:'full'}))}
+ else if(s.includes('weather')||s.includes('mausam')){weather();say('Weather check kar raha hoon.')}
+ else if(s.includes('youtube'))openApp('youtube');
+ else if(s.includes('whatsapp'))openApp('whatsapp');
+ else if(s.includes('map'))openApp('maps');
+ else if(s.includes('camera'))openApp('camera');
+ else if(s.includes('chatgpt')||s.includes('ai question'))openApp('chatgpt');
+ else if(s.includes('hello')||s.includes('namaste')||s.includes('jarvis'))say('Hello! Main JARVIS PRO hoon. Aap time, date, weather ya app open karne ka command de sakte hain.');
+ else say('Yeh command abhi supported nahi hai. AI question ke liye Open ChatGPT button use karein.');
+}
+$('run').onclick=()=>runCommand($('command').value);
+$('command').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand($('command').value)});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('listen').onclick=()=>{
+ if(!SpeechRecognition){say('Voice recognition is browser mein supported nahi hai. Chrome update karein ya type command use karein.');return}
+ let rec=new SpeechRecognition();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;
+ $('status').textContent='LISTENING…';$('listen').textContent='🔴 Listening…';
+ rec.onresult=e=>runCommand(e.results[0][0].transcript);
+ rec.onerror=e=>say('Microphone error: '+e.error+'. Browser permission check karein.');
+ rec.onend=()=>{$('status').textContent='SYSTEM ONLINE · READY';$('listen').textContent='🎙️ Tap to Speak'};
+ try{rec.start()}catch(e){say('Voice start nahi hua. Dobara tap karein.')}
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
